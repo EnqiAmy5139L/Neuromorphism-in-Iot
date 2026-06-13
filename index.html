@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NeuroGrow AI — Neuromorphic Edge Farm Dashboard</title>
+  <meta name="description" content="NeuroGrow AI AgriSpike Frontend Prototype. Event-driven neuromorphic edge computing for smart agriculture.">
+  <!-- Google Fonts: Poppins (headings & numbers) and Lato (body & labels) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Lato:wght@300;400;700&family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@600;700;900&display=swap" rel="stylesheet">
+  <!-- GSAP Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="state-sleep">
+
+  <!-- Background Decorative Layers -->
+  <div class="bg-grid"></div>
+  <div class="bg-glow-layer"></div>
+  <canvas id="particle-canvas"></canvas>
+
+  <!-- ── Main App Container ── -->
+  <div class="dashboard-wrapper">
+    
+    <!-- ── Header & High-Level Stats ── -->
+    <header class="dashboard-header">
+      <div class="brand-section">
+        <div class="brand-logo">
+          <!-- Environmental Science Organic Logo Leaf Motif -->
+          <svg viewBox="0 0 100 100" class="logo-svg">
+            <defs>
+              <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#256b3b" />
+                <stop offset="100%" stop-color="#86c363" />
+              </linearGradient>
+            </defs>
+            <path d="M50,15 C65,15 80,30 80,55 C80,75 65,85 50,85 C35,85 20,75 20,55 C20,30 35,15 50,15 Z M50,85 L50,15 M50,45 C50,45 60,35 70,35 M50,60 C50,60 62,50 72,50 M50,52 C50,52 40,42 30,42 M50,68 C50,68 38,58 28,58" stroke="url(#leafGrad)" stroke-width="6" stroke-linecap="round" fill="none" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>NeuroGrow AI</h1>
+          <span class="sub-brand">AgriSpike Edge Device · Environmental Science Dashboard</span>
+        </div>
+      </div>
+
+      <!-- Realtime Connection Status -->
+      <div class="header-connection">
+        <div class="connection-status" id="connection-status">
+          <span class="status-dot offline" id="status-dot"></span>
+          <span class="status-text" id="status-text">Awaiting Backend</span>
+        </div>
+        <button class="btn-api-mode" id="btn-toggle-connection" title="Switch between Local Simulation and Backend Polling">
+          Mode: Simulation
+        </button>
+      </div>
+
+      <!-- System State Display -->
+      <div class="system-state-badge" id="system-state-badge">
+        <span class="badge-label">SYSTEM STATE</span>
+        <span class="badge-value" id="system-state-value">ECO-SLEEP</span>
+      </div>
+    </header>
+
+    <!-- ── Emergency Wakeup Alert Banner ── -->
+    <div class="emergency-alert-banner" id="emergency-alert">
+      <div class="alert-content">
+        <span class="alert-icon">🌱</span>
+        <span class="alert-msg">ACTIVE EVENT: IRRIGATION / SECURITY SYSTEM TRIGGERED</span>
+      </div>
+    </div>
+
+    <!-- ── Grid Content Layout ── -->
+    <main class="dashboard-grid">
+
+      <!-- COLUMN 1: Sensor Readings -->
+      <section class="grid-card sensor-card-group" id="sensor-card-group">
+        <div class="card-header">
+          <h2>Edge Sensor Array</h2>
+          <span class="pill-badge">Data-Driven</span>
+        </div>
+
+        <div class="sensors-list">
+          <!-- Soil Moisture -->
+          <div class="sensor-row" id="sensor-moisture">
+            <div class="sensor-meta">
+              <span class="sensor-name">Soil Moisture</span>
+              <span class="sensor-threshold">Spike target: &lt; 30%</span>
+            </div>
+            <div class="sensor-display">
+              <span class="sensor-val" id="val-moisture">—</span>
+              <span class="sensor-unit">% VWC</span>
+            </div>
+            <div class="sensor-progress-bg">
+              <div class="sensor-progress-fill" id="fill-moisture" style="width: 0%"></div>
+            </div>
+            <span class="sensor-status-indicator" id="ind-moisture">SLEEPING</span>
+          </div>
+
+          <!-- Temperature -->
+          <div class="sensor-row" id="sensor-temp">
+            <div class="sensor-meta">
+              <span class="sensor-name">Temperature</span>
+              <span class="sensor-threshold">Spike target: &gt; 35°C</span>
+            </div>
+            <div class="sensor-display">
+              <span class="sensor-val" id="val-temp">—</span>
+              <span class="sensor-unit">°C</span>
+            </div>
+            <div class="sensor-progress-bg">
+              <div class="sensor-progress-fill" id="fill-temp" style="width: 0%"></div>
+            </div>
+            <span class="sensor-status-indicator" id="ind-temp">SLEEPING</span>
+          </div>
+
+          <!-- Motion Sensor (Triggered camera) -->
+          <div class="sensor-row" id="sensor-motion">
+            <div class="sensor-meta">
+              <span class="sensor-name">PIR Motion Sensor</span>
+              <span class="sensor-threshold">Spike target: TRUE</span>
+            </div>
+            <div class="sensor-display">
+              <span class="sensor-val" id="val-motion">—</span>
+              <span class="sensor-unit">DETECT</span>
+            </div>
+            <div class="sensor-progress-bg">
+              <div class="sensor-progress-fill" id="fill-motion" style="width: 0%"></div>
+            </div>
+            <span class="sensor-status-indicator" id="ind-motion">SLEEPING</span>
+          </div>
+
+          <!-- ── PIR Camera Feed ── -->
+          <div class="pir-cam-feed" id="pir-cam-feed">
+            <div class="pir-cam-header">
+              <div class="pir-cam-title-row">
+                <span class="pir-cam-dot" id="pir-cam-dot"></span>
+                <span class="pir-cam-label">PIR CAM · FIELD-NW · IR MODE</span>
+              </div>
+              <span class="pir-cam-ts" id="pir-cam-ts">--:--:--</span>
+            </div>
+            <div class="pir-cam-viewport" id="pir-cam-viewport">
+              <!-- Scanlines overlay -->
+              <div class="pir-scanlines"></div>
+              <!-- Noise grain overlay -->
+              <div class="pir-grain"></div>
+              <!-- Vignette -->
+              <div class="pir-vignette"></div>
+
+              <!-- IDLE state -->
+              <div class="pir-idle-screen" id="pir-idle-screen">
+                <svg class="pir-idle-icon" viewBox="0 0 80 80" fill="none">
+                  <circle cx="40" cy="40" r="36" stroke="rgba(74,222,128,0.15)" stroke-width="1.5"/>
+                  <circle cx="40" cy="40" r="24" stroke="rgba(74,222,128,0.08)" stroke-width="1"/>
+                  <!-- Camera lens rings -->
+                  <circle cx="40" cy="40" r="12" stroke="rgba(74,222,128,0.3)" stroke-width="1.5" fill="rgba(0,0,0,0.5)"/>
+                  <circle cx="40" cy="40" r="6" fill="rgba(74,222,128,0.12)"/>
+                  <circle cx="40" cy="40" r="2.5" fill="rgba(74,222,128,0.4)"/>
+                  <!-- IR leds -->
+                  <circle cx="20" cy="40" r="2" fill="rgba(74,222,128,0.3)"/>
+                  <circle cx="60" cy="40" r="2" fill="rgba(74,222,128,0.3)"/>
+                  <circle cx="40" cy="20" r="2" fill="rgba(74,222,128,0.3)"/>
+                  <circle cx="40" cy="60" r="2" fill="rgba(74,222,128,0.3)"/>
+                </svg>
+                <span class="pir-idle-text">STANDBY — NO MOTION</span>
+              </div>
+
+              <!-- ACTIVE DETECTION scene (canvas-drawn animal) -->
+              <canvas class="pir-scene-canvas" id="pir-scene-canvas" width="320" height="180"></canvas>
+
+              <!-- Detection bounding box overlay -->
+              <div class="pir-detection-box" id="pir-detection-box">
+                <div class="pir-box-corners">
+                  <span class="corner tl"></span>
+                  <span class="corner tr"></span>
+                  <span class="corner bl"></span>
+                  <span class="corner br"></span>
+                </div>
+                <div class="pir-box-label">
+                  <span class="pir-target-tag">🦊 ANIMAL DETECTED</span>
+                  <span class="pir-conf-badge">CONF: 94%</span>
+                </div>
+              </div>
+
+              <!-- HUD Overlays -->
+              <div class="pir-hud-top">
+                <span class="pir-hud-chip">AgriSpike · CV/SNN</span>
+                <span class="pir-hud-ir">● IR ON</span>
+              </div>
+              <div class="pir-hud-bottom">
+                <span class="pir-hud-res">1280×720 · 15fps</span>
+                <span class="pir-hud-alarm" id="pir-hud-alarm">⚠ ALERT</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- COLUMN 2: Leaky Potential Visualizer -->
+        <div class="grid-card potential-card" id="neuron-card">
+          <div class="card-header">
+            <h2>LIF Membrane Potential & Real-time Flow</h2>
+            <span class="pill-badge purple">Leaky Integrate-and-Fire Model</span>
+          </div>
+          <div class="neuron-potential-container">
+            <div class="neuron-schema">
+              <span class="schema-label">Rest Potential: 15mV</span>
+              <span class="schema-label threshold-label">Threshold: 80% (80mV)</span>
+            </div>
+            
+            <!-- Custom Progress Bar -->
+            <div class="potential-bar-wrapper">
+              <div class="potential-bar-track">
+                <div class="potential-bar-fill" id="potential-fill" style="width: 0%"></div>
+                <div class="potential-threshold-marker"></div>
+              </div>
+              <div class="potential-metrics">
+                <span class="potential-pct" id="potential-pct">—%</span>
+                <span class="potential-mv" id="potential-mv">— mV</span>
+              </div>
+            </div>
+
+            <!-- LIF visual explanation info -->
+            <div class="lif-status-text" id="lif-status-text">
+              Neuron potential integrates sensor signals. It leaks continuously over time and fires above 80mV.
+            </div>
+
+            <!-- Oscilloscope Canvas -->
+            <div class="oscilloscope-wrapper">
+              <canvas id="oscilloscope-canvas" height="90"></canvas>
+            </div>
+
+            <!-- Agricultural Visualization Canvas -->
+            <div class="signal-flow-container">
+              <div class="signal-flow-title">
+                <span>Neuromorphic Edge Pipeline</span>
+                <span class="viz-status-badge" id="viz-status-badge">MONITORING</span>
+              </div>
+              <div class="viz-canvas-wrapper">
+                <canvas id="viz-canvas"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- COLUMN 3: Hardware Efficiency Ticker & Event Log -->
+      <section class="right-column">
+        
+        <!-- Hardware Efficiency Ticker -->
+        <div class="grid-card hardware-ticker-card" id="hardware-card">
+          <div class="card-header">
+            <h2>Hardware Efficiency Ticker</h2>
+          </div>
+
+          <div class="ticker-content">
+            <!-- Counter 1: Traditional IoT System -->
+            <div class="ticker-box traditional">
+              <span class="ticker-title">Traditional System Power</span>
+              <span class="ticker-subtitle">Constant High-Freq Polling</span>
+              <div class="ticker-counter" id="tick-traditional">0.000 <span class="unit">Wh</span></div>
+              <div class="power-meter-bar">
+                <div class="power-meter-fill traditional" style="width: 100%"></div>
+              </div>
+              <span class="ticker-draw-spec">~15.0 Watts Draw</span>
+            </div>
+
+            <!-- Counter 2: Neuromorphic AgriSpike Device -->
+            <div class="ticker-box neuromorphic" id="ticker-box-neuro">
+              <span class="ticker-title">Neuromorphic AgriSpike Power</span>
+              <span class="ticker-subtitle">Event-Driven Asynchronous Spike Processing</span>
+              <div class="ticker-counter" id="tick-neuromorphic">0.000 <span class="unit">Wh</span></div>
+              <div class="power-meter-bar">
+                <div class="power-meter-fill neuromorphic" id="meter-fill-neuro" style="width: 0.1%"></div>
+              </div>
+              <span class="ticker-draw-spec" id="ticker-neuro-draw-spec">~12.0 μW Draw</span>
+            </div>
+
+
+          </div>
+        </div>
+
+        <!-- Event Log -->
+        <div class="grid-card event-log-card">
+          <div class="card-header">
+            <h2>Spike Train / Event Log</h2>
+            <button class="btn-clear-logs" id="btn-clear-logs">Clear</button>
+          </div>
+          <div class="event-log-container">
+            <ul class="event-log-list" id="event-log-list">
+              <!-- Dynamically populated -->
+            </ul>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Developer / Simulation Overlay Controller Removed -->
+
+  <!-- Script source -->
+  <script src="app.js"></script>
+</body>
+</html>
