@@ -288,4 +288,4 @@ Concepts
 
 # Team
 
-Developed for Hackathon Participation under the Neuromorphism in IoT Theme.
+Developed for Hackathon Participation under the Neuromorphism in IoT Theme by NeuroNova.
